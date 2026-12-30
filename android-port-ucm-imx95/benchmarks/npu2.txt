@@ -1,0 +1,31 @@
+INFO: STARTING!
+INFO: Log parameter values verbosely: [0]
+INFO: Min num runs: [5]
+INFO: Min runs duration (seconds): [0.1]
+INFO: Max runs duration (seconds): [2]
+INFO: Min warmup runs: [1]
+INFO: Graph: [nxp95.tflite]
+INFO: Signature to run: []
+INFO: External delegate path: [/data/local/tmp/libneutron_delegate.so]
+INFO: Use xnnpack: [0]
+INFO: Loaded model nxp95.tflite
+INFO: Initialized TensorFlow Lite runtime.
+INFO: EXTERNAL delegate created.
+INFO: NeutronDelegate delegate: 1 nodes delegated out of 27 nodes with 1 partitions.
+
+NEUTRON_ENABLE_ZERO_COPY: 0
+INFO: Neutron delegate version: v1.0.0-6412c969, non-zerocp.
+VERBOSE: Replacing 1 out of 27 node(s) with delegate (NeutronDelegate) node, yielding 3 partitions for subgraph 0.
+INFO: Explicitly applied EXTERNAL delegate, and the model graph will be partially executed by the delegate w/ 1 delegate kernels.
+Warning: microcode version mismatch! 0x1e788118 (expected 0xbf7fd170)
+INFO: The input model file size (MB): 4.44286
+INFO: Initialized session in 43.388ms.
+INFO: Running benchmark for at least 1 iterations and at least 0.5 seconds but terminate if exceeding 2 seconds.
+INFO: count=96 first=7762 curr=4903 min=4704 max=7762 avg=4956.86 std=357 p5=4713 median=4866 p95=5452
+
+INFO: Running benchmark for at least 5 iterations and at least 0.1 seconds but terminate if exceeding 2 seconds.
+INFO: count=20 first=5507 curr=4919 min=4773 max=5507 avg=4936.75 std=181 p5=4774 median=4898 p95=5507
+
+INFO: Inference timings in us: Init: 43388, First inference: 7762, Warmup (avg): 4956.86, Inference (avg): 4936.75
+INFO: Note: as the benchmark tool itself affects memory footprint, the following is only APPROXIMATE to the actual memory footprint of the model at runtime. Take the information at your discretion.
+INFO: Memory footprint delta from the start of the tool (MB): init=8.40234 overall=11.7773

@@ -1,0 +1,9 @@
+/dts-v1/;
+/plugin/;
+/ {
+    compatible = "compulab,ucm-imx95";
+    fragment@0 {
+        target-path = "/soc/bus@42800000/mmc@42850000";
+        __overlay__ { status = "disabled"; };
+    };
+};

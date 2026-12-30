@@ -1,0 +1,20 @@
+Verifying image vbmeta.img using embedded public key
+vbmeta: Successfully verified SHA256_RSA4096 vbmeta struct in vbmeta.img
+boot: Chained but ROLLBACK_SLOT (which is 2) and KEY (which has sha1 2597c218aae470a130f61162feaae70afd97f011) not specified
+--
+Verifying image boot.img using embedded public key
+vbmeta: Successfully verified footer and SHA256_RSA4096 vbmeta struct in boot.img
+boot: Successfully verified sha256 hash of boot.img for image of 19402752 bytes
+init_boot: Chained but ROLLBACK_SLOT (which is 3) and KEY (which has sha1 2597c218aae470a130f61162feaae70afd97f011) not specified
+--
+Verifying image init_boot.img using embedded public key
+vbmeta: Successfully verified footer and SHA256_RSA4096 vbmeta struct in init_boot.img
+init_boot: Successfully verified sha256 hash of init_boot.img for image of 3338240 bytes
+dtbo: Successfully verified sha256 hash of dtbo.img for image of 74858 bytes
+vendor_boot: Successfully verified sha256 hash of vendor_boot.img for image of 23203840 bytes
+product: Successfully verified sha256 hashtree of product.img for image of 191655936 bytes
+system: Successfully verified sha256 hashtree of system.img for image of 817147904 bytes
+system_dlkm: Successfully verified sha256 hashtree of system_dlkm.img for image of 8372224 bytes
+system_ext: Successfully verified sha256 hashtree of system_ext.img for image of 92389376 bytes
+vendor: Successfully verified sha256 hashtree of vendor.img for image of 190582784 bytes
+vendor_dlkm: Successfully verified sha256 hashtree of vendor_dlkm.img for image of 6680576 bytes

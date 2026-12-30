@@ -1,0 +1,24 @@
+set -e
+root=$HOME/android16
+prod=$root/out/target/product/ucm_imx95
+export PATH=$root/out/host/linux-x86/bin:$PATH
+dev=soc/42800000.bus/42860000.mmc
+test "$(fdtget corrected.dtb /soc/usb@4c010010/usb@4c100000 dr_mode)" = peripheral
+for p in vendor_boot system product system_ext vendor_dlkm system_dlkm boot init_boot;do ln -sf "$prod/$p.img" "$p.img";done
+avbtool extract_public_key --key "$root/external/avb/test/data/testkey_rsa4096.pem" --output boot.avbpubkey
+args=""
+for p in vendor_boot system vendor product system_ext vendor_dlkm system_dlkm dtbo;do args="$args --include_descriptors_from_image $p.img";done
+avbtool make_vbmeta_image --chain_partition boot:2:boot.avbpubkey --chain_partition init_boot:3:boot.avbpubkey $args --algorithm SHA256_RSA4096 --key "$root/device/nxp/common/security/testkey_rsa4096.pem" --padding_size 4096 --rollback_index 0 --output vbmeta.img
+truncate -s 65536 vbmeta.img
+avbtool verify_image --image vbmeta.img --follow_chain_partitions > verification.txt
+python3 - <<'PY'
+from pathlib import Path
+import struct
+b=Path('dtbo.img').read_bytes()
+n,i=struct.unpack_from('>II',b,32)
+assert b[i:i+n]==Path('corrected.dtb').read_bytes()
+PY
+test "$(fdtget corrected.dtb /firmware/android boot_devices_mmcblk1)" = "$dev"
+test "$(fdtget corrected.dtb /soc/bus@42800000/mmc@42850000 status)" = disabled
+test "$(fdtget corrected.dtb /soc/bus@42800000/mmc@42860000 status)" = okay
+sha256sum dtbo.img vbmeta.img "$prod"/{dtbo,vbmeta}.img
