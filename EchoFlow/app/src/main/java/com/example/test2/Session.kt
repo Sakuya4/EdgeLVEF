@@ -2,7 +2,15 @@ package com.example.test2.application
 
 import com.example.test2.domain.Guidance
 
-data class Cue(val label:String, val confidence:Double, val margin:Double, val source:String)
+data class Cue(
+    val label:String,
+    val confidence:Double,
+    val margin:Double,
+    val source:String,
+    val targetDeg:Double? = null,
+    val visProg:Double? = null,
+    val quality:Double? = null
+)
 data class Window(val clip:ByteArray, val at:Long)
 
 interface Models {

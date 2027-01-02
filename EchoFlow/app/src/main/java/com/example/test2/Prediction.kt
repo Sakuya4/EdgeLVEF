@@ -9,5 +9,7 @@ data class Prediction(
         val backend: String,
         val historyLength: Int,
         val angleDeg: Double? = null,
-        val offsetScore: Int? = null
+        val offsetScore: Int? = null,
+        val visProg: Double? = null,
+        val plaxQuality: Double? = null
     )

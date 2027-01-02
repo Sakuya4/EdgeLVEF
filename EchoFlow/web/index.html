@@ -17,7 +17,7 @@
 </article>
 <template v-else>
 <div class="row sensors">
-<span class="pill" :class="{green:fused,muted:frozen||!source}"><i></i>{{frozen?'影像凍結':mode!=='B_MODE'?'純掃描 · 引導暫停':!source?'等待影像分析':fused?'IMU + 影像融合':'純影像備援'}}</span>
+<span class="pill" :class="{green:fused,muted:frozen||!source}"><i aria-hidden="true"></i>{{frozen?'影像凍結':mode!=='B_MODE'?'純掃描 · 引導暫停':!source?'等待影像分析':source.includes('PLAX鎖定')?'PLAX 鎖定 · 精準 IMU':fused?'IMU + 影像融合':'純影像備援'}}</span>
 <span v-if="battery!==null" class="pill muted">{{battery}}% · {{temp}}°C</span>
 <button :disabled="recording||mode!=='B_MODE'" @click="plain=!plain">{{plain?'顯示引導':'隱藏引導'}}</button></div>
 <div v-if="condition" class="alertBar" role="alert" aria-live="assertive">{{condition}}</div>

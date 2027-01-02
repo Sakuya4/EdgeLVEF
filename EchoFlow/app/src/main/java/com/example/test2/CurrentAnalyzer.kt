@@ -110,18 +110,31 @@ class CurrentAnalyzer(private val ctx:Context) : AutoCloseable {
         val order=scores.indices.sortedByDescending{scores[it]}
         val a=order[0];val b=order[1]
         val ms=(SystemClock.elapsedRealtime()-start).toDouble()
+        val totalScore=scores.sum()
+        val pHold=scores[11]/totalScore
+        val visOffset=mean(16).coerceIn(0.0,1.0)
+        val visProg=(1.0-visOffset).coerceIn(0.0,1.0)
+        val plaxQuality=(0.65*pHold+0.35*visProg).coerceIn(0.0,1.0)
         val axis=when(a){4,5->1;6,7->2;8,9->0;else->null}
         val degrees=axis?.let { k ->
             val estimate=mean(12+k)
-            // Positive relative rotation implies a negative corrective angle.
+            // Stage 2 (Locked PLAX with q_ref): exact relative-quaternion corrective angle.
             val direction=if(a==4 || a==7 || a==9) 1 else -1
-            if(valid.last()==1f && estimate*direction>=0.5 && motion[42+k]*direction<0)
-                abs(estimate) else null
+            if(valid.last()==1f && estimate*direction>=0.5 && motion[42+k]*direction<0) {
+                abs(estimate)
+            } else {
+                // Stage 1 (Blind scan, no q_ref): action-gated visual magnitude reference estimate.
+                val rawMag=abs(mean(15)).takeIf { it.isFinite() && it>=2.0 }
+                val (lo,hi)=when(a){4,5->6.0 to 22.0; 6,7->6.0 to 25.0; else->12.0 to 40.0}
+                val fromVis=lo+(hi-lo)*visOffset
+                val blended=if(rawMag!=null) 0.5*rawMag.coerceIn(lo,hi)+0.5*fromVis else fromVis
+                blended.coerceIn(lo,hi)
+            }
         }
-        val offset=if(a in 0..3) (100*mean(16)).roundToInt().coerceIn(0,100) else null
-        val backend=if(extra!=null) "影像＋IMU" else if(valid.sum()>0) "B7 + IMU" else "純影像"
-        Log.i("B7Quant","done ms=$ms backend=$backend")
-        return Prediction(labels[a],scores[a]/scores.sum(),labels[b],(scores[a]-scores[b])/scores.sum(),ms,backend,4,degrees,offset)
+        val offset=if(a in 0..3) (100*visOffset).roundToInt().coerceIn(0,100) else null
+        val backend=if(valid.sum()>0) "PLAX鎖定＋IMU" else if(extra!=null) "影像＋IMU" else "純影像"
+        Log.i("B7Quant","done ms=$ms backend=$backend q=%.2f deg=%s".format(plaxQuality,degrees?.let{"%.1f".format(it)}?:"-"))
+        return Prediction(labels[a],scores[a]/totalScore,labels[b],(scores[a]-scores[b])/totalScore,ms,backend,4,degrees,offset,visProg,plaxQuality)
     }
     @Synchronized override fun close(){recentHead.close();cal.close();head.close();enc.close()}
     companion object {

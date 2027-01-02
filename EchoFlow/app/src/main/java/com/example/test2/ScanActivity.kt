@@ -201,9 +201,11 @@ class ScanActivity:MainActivity(), XsensDotManager.Callback {
         last=0
         confirmed=false
         measuring=false
+        models.clearPlaxReference()
         worker.execute { session.reset() }
         publish("message" to message,"cue" to "","ready" to false,"recording" to false,
-            "result" to "","source" to "","frozen" to frozen)
+            "result" to "","source" to "","frozen" to frozen,
+            "targetDeg" to JSONObject.NULL,"visProg" to JSONObject.NULL,"quality" to JSONObject.NULL)
     }
     private val watch = object:Runnable {
         override fun run() {
@@ -295,8 +297,17 @@ class ScanActivity:MainActivity(), XsensDotManager.Callback {
                                     return@advice
                                 }
                                 cueTime=at
+                                val wasConfirmed=confirmed
                                 confirmed=ready && now()-at<3000000000L
-                                publish("cue" to cue.label,"source" to cue.source,"ready" to confirmed)
+                                if (confirmed && !wasConfirmed && imu.isConnected) models.lockPlaxReference()
+                                publish(
+                                    "cue" to cue.label,
+                                    "source" to cue.source,
+                                    "ready" to confirmed,
+                                    "targetDeg" to (cue.targetDeg ?: JSONObject.NULL),
+                                    "visProg" to (cue.visProg ?: JSONObject.NULL),
+                                    "quality" to (cue.quality ?: JSONObject.NULL)
+                                )
                             }
                         }
                     }
